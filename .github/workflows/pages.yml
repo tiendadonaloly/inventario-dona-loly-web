@@ -65,6 +65,34 @@ jobs:
           s = s.replace(old_save, new_save, 1)
           s = s.replace("['pName','pPrice','pCost','pStock','pCat','pPackUnits','pUnitPrice'].forEach", "['pName','pPrice','pCost','pStock','pCatCustom','pPackUnits','pUnitPrice'].forEach", 1)
           s = s.replace("document.getElementById(x).value='')}", "document.getElementById(x).value='');pCat.value='General';pCatCustom.classList.add('hidden')}", 1)
+
+          settings_marker = '<section id="settings" class="hidden"><h1>Datos y seguridad</h1>'
+          settings_replacement = '''<section id="settings" class="hidden"><h1>Configuración</h1>
+          <div class="panel" id="visualPreferences"><h2>Personaliza la aplicación</h2>
+          <p class="muted small">Cambia la apariencia y el tamaño de las letras. Estos ajustes se guardan en este teléfono y no modifican tus datos del negocio.</p>
+          <label for="dlTheme">Modo de pantalla</label><select id="dlTheme" onchange="saveVisualPrefs()"><option value="light">Claro · fondo blanco</option><option value="dark">Oscuro · modo noche</option></select>
+          <label for="dlPalette">Color principal</label><select id="dlPalette" onchange="saveVisualPrefs()"><option value="green">Verde Doña Loly</option><option value="blue">Azul profesional</option><option value="burgundy">Borgoña</option><option value="violet">Violeta</option></select>
+          <label for="dlFontSize">Tamaño de las letras</label><select id="dlFontSize" onchange="saveVisualPrefs()"><option value="normal">Normal</option><option value="large">Grande</option><option value="xlarge">Extra grande</option></select>
+          <div class="actions"><button class="secondary" type="button" onclick="resetVisualPrefs()">Restablecer apariencia</button></div>
+          <p class="small muted" id="dlPrefsStatus" aria-live="polite">Los cambios se aplican inmediatamente.</p></div>
+          <h2>Datos y seguridad</h2>'''
+          if settings_marker not in s:
+              raise SystemExit("No se encontró el apartado de configuración; se cancela la publicación.")
+          s = s.replace(settings_marker, settings_replacement, 1)
+          if '>Datos</button>' in s:
+              s = s.replace('>Datos</button>', '>Ajustes</button>', 1)
+          prefs_marker = 'renderAll();renderSalePicker();'
+          prefs_script = '''const VISUAL_PREFS_KEY='dona-loly-visual-prefs-v1';
+          function readVisualPrefs(){try{return JSON.parse(localStorage.getItem(VISUAL_PREFS_KEY)||'{}')}catch(e){return {}}}
+          function applyVisualPrefs(p){p=p||readVisualPrefs();let theme=['light','dark'].includes(p.theme)?p.theme:'light',palette=['green','blue','burgundy','violet'].includes(p.palette)?p.palette:'green',font=['normal','large','xlarge'].includes(p.font)?p.font:'normal';document.documentElement.dataset.theme=theme;document.documentElement.dataset.palette=palette;document.documentElement.dataset.font=font;let a=document.getElementById('dlTheme'),b=document.getElementById('dlPalette'),c=document.getElementById('dlFontSize');if(a)a.value=theme;if(b)b.value=palette;if(c)c.value=font}
+          function saveVisualPrefs(){let p={theme:document.getElementById('dlTheme').value,palette:document.getElementById('dlPalette').value,font:document.getElementById('dlFontSize').value};try{localStorage.setItem(VISUAL_PREFS_KEY,JSON.stringify(p));applyVisualPrefs(p);let status=document.getElementById('dlPrefsStatus');if(status)status.textContent='Preferencias guardadas en este teléfono.'}catch(e){alert('No se pudieron guardar los ajustes en este dispositivo. Libera espacio y vuelve a intentarlo.');applyVisualPrefs({})}}
+          function resetVisualPrefs(){try{localStorage.removeItem(VISUAL_PREFS_KEY)}catch(e){}applyVisualPrefs({});let status=document.getElementById('dlPrefsStatus');if(status)status.textContent='Apariencia restablecida.'}
+          applyVisualPrefs();
+          '''+prefs_marker
+          if prefs_marker not in s:
+              raise SystemExit("No se encontró el punto de inicio de la aplicación; se cancela la publicación.")
+          s = s.replace(prefs_marker, prefs_script, 1)
+
           p.write_text(s, encoding="utf-8")
           PY
           test -f _site/index.html
