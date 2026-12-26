@@ -7,11 +7,15 @@
 *{box-sizing:border-box}
 html,body{background:var(--dl-cream);color:var(--dl-ink)}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(ellipse at top,#fffdf6 0%,var(--dl-cream) 68%)}
-header{background:linear-gradient(125deg,#0e3023,#164832 60%,#1c5b3b)!important;color:#fff!important;padding:15px 16px 13px!important;border-bottom:2px solid var(--dl-gold);box-shadow:0 5px 18px #102d2033!important}
-.brand{display:flex;align-items:center;gap:10px;color:#fff8e7!important;font-family:Georgia,"Times New Roman",serif;font-size:clamp(18px,4.5vw,24px)!important;font-weight:800;letter-spacing:.035em}
-.brand:before{content:"🛒";display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:50%;background:#0b2b1e;border:2px solid var(--dl-gold);font-family:system-ui;font-size:23px;box-shadow:0 2px 12px #0004}
-.sub{margin:4px 0 0 58px!important;color:#f2dfad!important;font-size:10px!important;font-weight:800;letter-spacing:.12em}
-.installbar{margin-left:58px}
+header{background:linear-gradient(125deg,#0e3023,#164832 60%,#1c5b3b)!important;color:#fff!important;padding:13px max(12px,calc((100% - 1040px)/2))!important;border-bottom:2px solid var(--dl-gold);box-shadow:0 5px 18px #102d2033!important}
+.brandhead{display:flex;align-items:center;gap:13px;min-width:0}
+.brandlogo{width:62px;height:62px;flex:0 0 62px;object-fit:cover;border-radius:50%;border:2px solid var(--dl-gold);box-shadow:0 2px 12px #0004;background:#fff}
+.brandcopy{min-width:0}
+.brand{display:block;color:#fff8e7!important;font-family:Georgia,"Times New Roman",serif;font-size:clamp(17px,4vw,23px)!important;font-weight:800;letter-spacing:.035em;line-height:1.12}
+.brand span{color:#e4c16e!important}
+.sub{display:block;margin:4px 0 0!important;color:#f2dfad!important;font-size:10px!important;font-weight:800;letter-spacing:.12em}
+.brandtag{font-size:9px;letter-spacing:.13em;color:#d6e6d9;margin-top:4px}
+.headtools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:9px 0 0 75px}
 .netstate{color:#dbe9df;font-size:11px}
 #installApp{background:#f0d38c!important;color:#183c2b!important;border-radius:999px;padding:7px 11px;font-size:11px}
 main{max-width:1040px!important;padding:18px 15px 112px!important}
@@ -44,5 +48,5 @@ hr{border-top:1px solid var(--dl-line)!important}
 #transferQRPanel{background:#fffdf6!important;border-color:#e6d6ae!important}
 #transferQRPanel img{max-width:300px;border:7px solid white!important;border-radius:14px!important;box-shadow:0 3px 14px #0002}
 @media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}.tabs{justify-content:center!important}.tabs button{flex:0 1 105px!important;font-size:11px!important}}
-@media(max-width:390px){header{padding:10px 12px!important}.brand:before{flex-basis:42px;width:42px;height:42px;font-size:20px}.sub,.installbar{margin-left:52px!important}main{padding-left:11px!important;padding-right:11px!important}.metric,.panel{padding:12px!important}.tabs button{min-width:57px;font-size:9px!important;padding:6px 4px!important}}
+@media(max-width:390px){header{padding:10px 12px!important}.brandlogo{width:48px;height:48px;flex-basis:48px}.headtools{margin-left:61px}main{padding-left:11px!important;padding-right:11px!important}.metric,.panel{padding:12px!important}.tabs button{min-width:57px;font-size:9px!important;padding:6px 4px!important}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
