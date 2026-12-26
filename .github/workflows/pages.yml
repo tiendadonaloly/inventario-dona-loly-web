@@ -16,11 +16,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-      - name: Preparar sitio
+        with:
+          enablement: true
+      - name: Preparar sitio desde el ZIP V3
         run: |
-          mkdir -p _site
-          cp -R . _site/
-          rm -rf _site/.git _site/.github
+          test -f Inventario_Dona_Loly_WEB_V3.zip
+          mkdir -p _site unpacked
+          unzip -q Inventario_Dona_Loly_WEB_V3.zip -d unpacked
+          cp -R unpacked/Inventario_Dona_Loly_WEB_V3/. _site/
+          test -f _site/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
