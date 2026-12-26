@@ -19,8 +19,14 @@ jobs:
       - name: Preparar sitio desde el ZIP V3
         shell: bash
         run: |
-          ZIP_FILE='Inventario_Dona_Loly_WEB_V3(1).zip'
-          test -f "$ZIP_FILE"
+          ZIP_FILE=""
+          for candidate in Inventario_Dona_Loly_WEB_V3*.zip; do
+            if [ -f "$candidate" ]; then
+              ZIP_FILE="$candidate"
+              break
+            fi
+          done
+          test -n "$ZIP_FILE"
           mkdir -p _site unpacked
           unzip -q "$ZIP_FILE" -d unpacked
           cp -R unpacked/Inventario_Dona_Loly_WEB_V3/. _site/
