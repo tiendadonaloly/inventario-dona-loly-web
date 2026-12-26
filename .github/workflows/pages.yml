@@ -30,7 +30,12 @@ jobs:
           mkdir -p _site unpacked
           unzip -q "$ZIP_FILE" -d unpacked
           cp -R unpacked/Inventario_Dona_Loly_WEB_V3/. _site/
+          cp visual-theme.css _site/visual-theme.css
+          cp sw.js _site/sw.js
+          sed -i 's#</head>#<link rel="stylesheet" href="visual-theme.css"></head>#' _site/index.html
+          sed -i 's/#10243a/#123c2b/g' _site/index.html
           test -f _site/index.html
+          test -f _site/visual-theme.css
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
