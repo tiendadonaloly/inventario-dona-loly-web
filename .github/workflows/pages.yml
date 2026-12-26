@@ -34,8 +34,43 @@ jobs:
           cp sw.js _site/sw.js
           sed -i 's#</head>#<link rel="stylesheet" href="visual-theme.css"></head>#' _site/index.html
           sed -i 's/#10243a/#123c2b/g' _site/index.html
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("_site/index.html")
+          s = p.read_text(encoding="utf-8")
+          old = '<div><label>Categoría</label><input id="pCat" placeholder="General"></div>'
+          new = '''<div><label for="pCat">Categoría</label><select id="pCat" onchange="toggleCustomCategory()">
+          <option value="General">General</option>
+          <option>Cárnicos</option><option>Embutidos</option><option>Aves</option>
+          <option>Pescados y mariscos</option><option>Lácteos y quesos</option><option>Huevos</option>
+          <option>Víveres y granos</option><option>Arroz, pastas y harinas</option><option>Conservas y enlatados</option>
+          <option>Panadería y dulces</option><option>Bebidas</option><option>Congelados</option>
+          <option>Frutas y vegetales</option><option>Condimentos y especias</option><option>Confitería y golosinas</option>
+          <option>Productos de limpieza</option><option>Aseo personal</option><option>Higiene</option>
+          <option>Hogar y utensilios</option><option>Otros</option><option value="__custom__">＋ Crear otra categoría</option>
+          </select><input id="pCatCustom" class="hidden" placeholder="Escribe la nueva categoría" maxlength="40"></div>'''
+          if old not in s:
+              raise SystemExit("No se encontró el campo de categoría esperado; se cancela la publicación.")
+          s = s.replace(old, new, 1)
+          marker = "function saveProduct(){"
+          helper = '''function toggleCustomCategory(){let custom=document.getElementById('pCat').value==='__custom__';document.getElementById('pCatCustom').classList.toggle('hidden',!custom);if(custom)document.getElementById('pCatCustom').focus()}
+          '''
+          if marker not in s:
+              raise SystemExit("No se encontró saveProduct; se cancela la publicación.")
+          s = s.replace(marker, helper + marker, 1)
+          old_save = "let id='new-'+Date.now();let parent={id,name,cat:pCat.value||'General',price,cost,tipo:'unidad'};"
+          new_save = "let category=pCat.value==='__custom__'?document.getElementById('pCatCustom').value.trim():pCat.value;if(!category)return alert('Selecciona o escribe una categoría.');let id='new-'+Date.now();let parent={id,name,cat:category,price,cost,tipo:'unidad'};"
+          if old_save not in s:
+              raise SystemExit("No se encontró el guardado de producto esperado; se cancela la publicación.")
+          s = s.replace(old_save, new_save, 1)
+          s = s.replace("['pName','pPrice','pCost','pStock','pCat','pPackUnits','pUnitPrice'].forEach", "['pName','pPrice','pCost','pStock','pCatCustom','pPackUnits','pUnitPrice'].forEach", 1)
+          s = s.replace("document.getElementById(x).value='')}", "document.getElementById(x).value='');pCat.value='General';pCatCustom.classList.add('hidden')}", 1)
+          p.write_text(s, encoding="utf-8")
+          PY
           test -f _site/index.html
           test -f _site/visual-theme.css
+          grep -q 'Cárnicos' _site/index.html
+          grep -q 'toggleCustomCategory' _site/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
