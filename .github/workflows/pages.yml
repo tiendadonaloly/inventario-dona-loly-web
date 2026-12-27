@@ -154,6 +154,15 @@ jobs:
           s = s.replace('<div class="muted">Total cobrado</div>', '<div class="muted">Total recibido (incluye recargos)</div>')
           s = s.replace('Ganancia bruta generada (incluye fiados)', 'Ganancia bruta + recargos (incluye fiados)')
           s = s.replace('</body>', '<script src="delete-controls.js"></script></body>')
+          required_checks = [
+              "rTransferFees",
+              "Total recibido (incluye recargos)",
+              "salesTotal=sales.reduce((a,s)=>a+Math.max(0,Number.isFinite(+s.subtotal)",
+              "document.getElementById('mSales').textContent=money(sales.reduce((a,x)=>a+Math.max(0,Number.isFinite(+x.subtotal)"
+          ]
+          missing_checks = [item for item in required_checks if item not in s]
+          if missing_checks:
+              raise SystemExit("Falló la validación de los cambios contables: " + ", ".join(missing_checks))
           p.write_text(s, encoding="utf-8")
           PY
           test -f _site/index.html
