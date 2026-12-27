@@ -93,6 +93,60 @@ jobs:
               raise SystemExit("No se encontró el punto de inicio de la aplicación; se cancela la publicación.")
           s = s.replace(prefs_marker, prefs_script, 1)
 
+
+          # Registro diario de transferencias: el importe introducido ya incluye el 10%.
+          cash_marker = '<div class="panel"><h2>Establecer efectivo contado</h2>'
+          transfer_panel = '''<div class="panel" id="dailyTransferPanel"><h2>Registro de transferencias del día</h2>
+          <p class="small muted">Escribe el importe total que recibiste por Transfermóvil. Debe incluir ya el 10%; la aplicación no le sumará otro recargo. Las transferencias de ventas y cobros ya registrados aparecen automáticamente aquí. Usa este campo solo para transferencias que todavía no estén registradas, para evitar duplicarlas.</p>
+          <label for="dailyTransferAmount">Importe recibido (CUP, 10% incluido)</label><input id="dailyTransferAmount" type="number" min="0.01" step="0.01" placeholder="Ej. 500">
+          <button type="button" onclick="addDailyTransfer()">Añadir transferencia</button>
+          <div id="dailyTransferSummary" class="small muted" aria-live="polite"></div><div id="dailyTransferList" class="list"></div></div>'''
+          if cash_marker not in s:
+              raise SystemExit("No se encontró el apartado de Caja para insertar el registro de transferencias.")
+          s = s.replace(cash_marker, transfer_panel + cash_marker, 1)
+          report_marker = '<div class="row"><span>Pagos por Transfermóvil</span><b id="rTransferSales">0 CUP</b></div>'
+          report_rows = report_marker + '''<div class="row"><span>Transferencias registradas hoy (total)</span><b id="rTransferDayTotal">0 CUP</b></div><div class="row"><span>Recargo incluido hoy (parte del total)</span><b id="rTransferDayFee">0 CUP</b></div>'''
+          if report_marker not in s:
+              raise SystemExit("No se encontró el resumen de Transfermóvil en Informes.")
+          s = s.replace(report_marker, report_rows, 1)
+          s = s.replace("collections:[],closures:[]", "collections:[],transfers:[],closures:[]", 1)
+          s = s.replace("['sales','purchases','expenses','collections','closures','moves']", "['sales','purchases','expenses','collections','transfers','closures','moves']", 1)
+          sale_marker = "db.sales.unshift(sale);if(pay==='Efectivo'||pay==='Transfermóvil')"
+          sale_replacement = "db.sales.unshift(sale);if(pay==='Transfermóvil'){db.transfers=db.transfers||[];db.transfers.unshift({ts:sale.ts,amount:total,principalAmount:subtotal,transferFee,source:'sale',folio:sale.folio,reference:'Venta #'+sale.folio})}if(pay==='Efectivo'||pay==='Transfermóvil')"
+          if sale_marker not in s:
+              raise SystemExit("No se encontró el registro de ventas para vincular transferencias automáticamente.")
+          s = s.replace(sale_marker, sale_replacement, 1)
+          collection_marker = "db.collections.unshift({ts:Date.now(),folio,client:s.cliente,principalAmount:n,transferFee,amount:received,pay});db.moves.unshift"
+          collection_replacement = "db.collections.unshift({ts:Date.now(),folio,client:s.cliente,principalAmount:n,transferFee,amount:received,pay});if(pay==='Transfermóvil'){db.transfers=db.transfers||[];db.transfers.unshift({ts:Date.now(),amount:received,principalAmount:n,transferFee,source:'collection',folio,reference:'Cobro fiado · Venta #'+folio})}db.moves.unshift"
+          if collection_marker not in s:
+              raise SystemExit("No se encontró el registro de cobros de fiados para vincular transferencias.")
+          s = s.replace(collection_marker, collection_replacement, 1)
+          void_marker = "s.voided=true;s.voidedAt=Date.now();s.voidReason='Anulación completa';"
+          void_replacement = "s.voided=true;s.voidedAt=Date.now();s.voidReason='Anulación completa';(db.transfers||[]).forEach(t=>{if(+t.folio===+folio&&(t.source==='sale'||t.source==='collection'))t.voided=true});"
+          if void_marker not in s:
+              raise SystemExit("No se encontró el punto para conciliar transferencias al anular una venta.")
+          s = s.replace(void_marker, void_replacement, 1)
+          transfer_functions = '''function transferTodayRows(){let start=new Date();start.setHours(0,0,0,0);return (db.transfers||[]).filter(t=>!t.voided&&Number(t.ts)>=start.getTime()).sort((a,b)=>b.ts-a.ts)}
+          function addDailyTransfer(){let el=document.getElementById('dailyTransferAmount'),raw=el.value,amount=Number(raw);if(raw===''||!Number.isFinite(amount)||amount<=0)return alert('Escribe un importe válido mayor que cero.');let principal=Number((amount/1.10).toFixed(2)),fee=Number((amount-principal).toFixed(2)),ts=Date.now();if(!confirm('Se registrará exactamente '+money(amount)+' como total recibido, con el 10% ya incluido. No se añadirá otro recargo. ¿Confirmas?'))return;db.transfers=db.transfers||[];db.transfers.unshift({ts,amount,principalAmount:principal,transferFee:fee,source:'manual',reference:'Transferencia manual'});db.digitalCUP=Number(((+db.digitalCUP||0)+amount).toFixed(2));db.recoveredCUP=Number(((+db.recoveredCUP||0)+principal).toFixed(2));db.profitReserve=Number(((+db.profitReserve||0)+fee).toFixed(2));db.moves.unshift({ts,type:'digital',desc:'Transferencia manual del día · 10% incluido',amount,principalAmount:principal,transferFee:fee});if(!save())return;el.value='';alert('Transferencia registrada por '+money(amount)+'. Recargo incluido: '+money(fee)+'. No se añadió ningún importe adicional.')}
+          function renderDailyTransferRegister(){let rows=transferTodayRows(),total=rows.reduce((a,t)=>a+(+t.amount||0),0),fee=rows.reduce((a,t)=>a+(+t.transferFee||0),0),base=rows.reduce((a,t)=>a+(+t.principalAmount||0),0),summary=document.getElementById('dailyTransferSummary'),list=document.getElementById('dailyTransferList');if(summary)summary.innerHTML='<hr><div class="row"><span>Transferencias de hoy</span><b>'+rows.length+'</b></div><div class="row"><span>Total recibido (10% incluido)</span><b>'+money(total)+'</b></div><div class="row"><span>Importe base aproximado</span><b>'+money(base)+'</b></div><div class="row"><span>Recargo incluido</span><b>'+money(fee)+'</b></div>';if(list)list.innerHTML=rows.slice(0,25).map(t=>'<div class="item row"><div><strong>'+money(t.amount)+'</strong><span class="muted small">'+new Date(t.ts).toLocaleTimeString('es-ES')+' · '+(t.source==='sale'?'Venta #'+t.folio:t.source==='collection'?'Cobro fiado #'+t.folio:'Registro manual')+'</span></div><span class="small muted">10% incluido</span></div>').join('')||'<div class="empty">Todavía no hay transferencias registradas hoy.</div>'}
+          '''
+          if "function transferTodayRows()" in s:
+              raise SystemExit("Las funciones de transferencias ya existen; se cancela para evitar duplicarlas.")
+          cash_function_marker = "function renderCash(){"
+          if cash_function_marker not in s:
+              raise SystemExit("No se encontró renderCash para conectar el resumen diario.")
+          s = s.replace(cash_function_marker, transfer_functions + cash_function_marker, 1)
+          s = s.replace("if(counted)document.getElementById('closePreview').textContent='Efectivo esperado ahora: '+money(db.cash);", "if(counted)document.getElementById('closePreview').textContent='Efectivo esperado ahora: '+money(db.cash)+' · Transferencias recibidas hoy: '+money(transferTodayRows().reduce((a,t)=>a+(+t.amount||0),0));renderDailyTransferRegister();", 1)
+          s = s.replace("let expected=Number(db.cash)||0,difference=Number((n-expected).toFixed(2));", "let expected=Number(db.cash)||0,transfersToday=transferTodayRows().reduce((a,t)=>a+(+t.amount||0),0),difference=Number((n-expected).toFixed(2));", 1)
+          s = s.replace("'\\nDiferencia: '+money(difference)", "'\\nTransferencias recibidas hoy: '+money(transfersToday)+'\\nDiferencia: '+money(difference)", 1)
+          s = s.replace("db.closures.unshift({ts:Date.now(),expected,counted:n,difference,note,moveCount:db.moves.length});", "db.closures.unshift({ts:Date.now(),expected,counted:n,difference,note,transfersToday,moveCount:db.moves.length});", 1)
+          s = s.replace("", "", 1)
+          # Add the manual-transfer surcharge to generated/collected profit without counting sale-linked fees twice.
+          s = s.replace("function renderReports(){\\n let sales=db.sales.filter", "function renderReports(){\\n let transferRecords=(db.transfers||[]).filter(t=>!t.voided),manualTransferFees=transferRecords.filter(t=>t.source==='manual').reduce((a,t)=>a+(+t.transferFee||0),0),todayTransfers=transferTodayRows(),todayTransferTotal=todayTransfers.reduce((a,t)=>a+(+t.amount||0),0),todayTransferFee=todayTransfers.reduce((a,t)=>a+(+t.transferFee||0),0);\\n let sales=db.sales.filter", 1)
+          s = s.replace("gross=sales.reduce((a,s)=>a+(+s.profit||0),0)+collectionFees,", "gross=sales.reduce((a,s)=>a+(+s.profit||0),0)+collectionFees+manualTransferFees,", 1)
+          s = s.replace("collectedProfit=realizedSalesProfit+collectionFees,", "collectedProfit=realizedSalesProfit+collectionFees+manualTransferFees,", 1)
+          s = s.replace("rRevenue.textContent=money(revenue);", "rRevenue.textContent=money(revenue+transferRecords.filter(t=>t.source==='manual').reduce((a,t)=>a+(+t.amount||0),0));", 1)
+          s = s.replace("rTransferSales.textContent=money(sales.filter(s=>s.pay==='Transfermóvil').reduce((a,s)=>a+(+s.paid||0),0)+activeCollections.filter(x=>x.pay==='Transfermóvil').reduce((a,x)=>a+(+x.amount||0),0));", "rTransferSales.textContent=money(sales.filter(s=>s.pay==='Transfermóvil').reduce((a,s)=>a+(+s.paid||0),0)+activeCollections.filter(x=>x.pay==='Transfermóvil').reduce((a,x)=>a+(+x.amount||0),0));document.getElementById('rTransferDayTotal').textContent=money(todayTransferTotal);document.getElementById('rTransferDayFee').textContent=money(todayTransferFee);", 1)
           p.write_text(s, encoding="utf-8")
           PY
           test -f _site/index.html
