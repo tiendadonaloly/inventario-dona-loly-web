@@ -106,7 +106,7 @@ jobs:
               raise SystemExit("No se encontró el apartado de Caja para insertar el registro de transferencias.")
           s = s.replace(cash_marker, transfer_panel + cash_marker, 1)
           report_marker = '<div class="row"><span>Pagos por Transfermóvil</span><b id="rTransferSales">0 CUP</b></div>'
-          report_rows = report_marker + '''<div class="row"><span>Transferencias registradas hoy (total)</span><b id="rTransferDayTotal">0 CUP</b></div><div class="row"><span>Recargo incluido hoy (parte del total)</span><b id="rTransferDayFee">0 CUP</b></div>'''
+          report_rows = report_marker + '''<div class="row"><span>Transferencias registradas hoy (total)</span><b id="rTransferDayTotal">0 CUP</b></div><div class="row"><span>Recargo incluido hoy (parte del total)</span><b id="rTransferDayFee">0 CUP</b></div><div class="row"><span>Recargos Transfermóvil acumulados (separados)</span><b id="rTransferFees">0 CUP</b></div>'''
           if report_marker not in s:
               raise SystemExit("No se encontró el resumen de Transfermóvil en Informes.")
           s = s.replace(report_marker, report_rows, 1)
@@ -145,9 +145,14 @@ jobs:
           # Add the manual-transfer surcharge to generated/collected profit without counting sale-linked fees twice.
           s = s.replace("function renderReports(){"+chr(10)+" let sales=db.sales.filter", "function renderReports(){"+chr(10)+" let transferRecords=(db.transfers||[]).filter(t=>!t.voided),manualTransferFees=transferRecords.filter(t=>t.source==='manual').reduce((a,t)=>a+(+t.transferFee||0),0),todayTransfers=transferTodayRows(),todayTransferTotal=todayTransfers.reduce((a,t)=>a+(+t.amount||0),0),todayTransferFee=todayTransfers.reduce((a,t)=>a+(+t.transferFee||0),0);"+chr(10)+" let sales=db.sales.filter", 1)
           s = s.replace("gross=sales.reduce((a,s)=>a+(+s.profit||0),0)+collectionFees,", "gross=sales.reduce((a,s)=>a+(+s.profit||0),0)+collectionFees+manualTransferFees,", 1)
+          s = s.replace("gross=sales.reduce((a,s)=>a+(+s.profit||0),0)+collectionFees+manualTransferFees,", "allTransferFees=sales.reduce((a,s)=>a+(+s.transferFee||0),0)+collectionFees+manualTransferFees,gross=sales.reduce((a,s)=>a+(+s.profit||0),0)+collectionFees+manualTransferFees,", 1)
           s = s.replace("collectedProfit=realizedSalesProfit+collectionFees,", "collectedProfit=realizedSalesProfit+collectionFees+manualTransferFees,", 1)
           s = s.replace("rRevenue.textContent=money(revenue+transferRecords.filter(t=>t.source==='manual').reduce((a,t)=>a+(+t.amount||0),0));", "rRevenue.textContent=money(revenue);", 1)
-          s = s.replace("rTransferSales.textContent=money(sales.filter(s=>s.pay==='Transfermóvil').reduce((a,s)=>a+(+s.paid||0),0)+activeCollections.filter(x=>x.pay==='Transfermóvil').reduce((a,x)=>a+(+x.amount||0),0));", "rTransferSales.textContent=money(sales.filter(s=>s.pay==='Transfermóvil').reduce((a,s)=>a+(+s.paid||0),0)+activeCollections.filter(x=>x.pay==='Transfermóvil').reduce((a,x)=>a+(+x.amount||0),0));document.getElementById('rTransferDayTotal').textContent=money(todayTransferTotal);document.getElementById('rTransferDayFee').textContent=money(todayTransferFee);", 1)
+          s = s.replace("rTransferSales.textContent=money(sales.filter(s=>s.pay==='Transfermóvil').reduce((a,s)=>a+(+s.paid||0),0)+activeCollections.filter(x=>x.pay==='Transfermóvil').reduce((a,x)=>a+(+x.amount||0),0));", "rTransferSales.textContent=money(sales.filter(s=>s.pay==='Transfermóvil').reduce((a,s)=>a+(+s.paid||0),0)+activeCollections.filter(x=>x.pay==='Transfermóvil').reduce((a,x)=>a+(+x.amount||0),0));document.getElementById('rTransferDayTotal').textContent=money(todayTransferTotal);document.getElementById('rTransferDayFee').textContent=money(todayTransferFee);document.getElementById('rTransferFees').textContent=money(allTransferFees);", 1)
+          s = s.replace("salesTotal=sales.reduce((a,s)=>a+(+s.total||0),0),", "salesTotal=sales.reduce((a,s)=>a+Math.max(0,Number.isFinite(+s.subtotal)?+s.subtotal:((+s.total||0)-(+s.transferFee||0))),0),", 1)
+          s = s.replace("document.getElementById('mSales').textContent=money(sales.reduce((a,x)=>a+(+x.total||0),0));", "document.getElementById('mSales').textContent=money(sales.reduce((a,x)=>a+Math.max(0,Number.isFinite(+x.subtotal)?+x.subtotal:((+x.total||0)-(+x.transferFee||0))),0));", 1)
+          s = s.replace('<div class="muted">Total cobrado</div>', '<div class="muted">Total recibido (incluye recargos)</div>')
+          s = s.replace('Ganancia bruta generada (incluye fiados)', 'Ganancia bruta + recargos (incluye fiados)')
           s = s.replace('</body>', '<script src="delete-controls.js"></script></body>')
           p.write_text(s, encoding="utf-8")
           PY
