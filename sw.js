@@ -1,6 +1,6 @@
-const CACHE = 'dona-loly-web-v8';
+const CACHE = 'dona-loly-web-v9';
 const CACHE_PREFIX = 'dona-loly-web-';
-const CORE = ['./', './index.html', './visual-theme.css', './manifest.webmanifest', './pwa.js', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './transfermovil-qr.png'];
+const CORE = ['./', './index.html', './visual-theme.css', './manifest.webmanifest', './pwa.js', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './transfermovil-qr.png', './delete-controls.js'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
 });
