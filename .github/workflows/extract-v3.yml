@@ -1,0 +1,32 @@
+name: Extract V3 source for comparison
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/extract-v3.yml"
+      - "Inventario_Dona_Loly_WEB_V3(1).zip"
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Extract V3 into an isolated comparison branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/v3-source
+          unzip -q "Inventario_Dona_Loly_WEB_V3(1).zip" -d /tmp/v3-source
+          git switch --orphan audit-v3-source
+          git rm -rf . >/dev/null 2>&1 || true
+          cp -a /tmp/v3-source/. .
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Extract V3 source for comparison"
+          git push origin audit-v3-source
