@@ -1,6 +1,6 @@
 /* Controles de corrección segura — Inventario Doña Loly */
 (function(){
-  if(!window.db || window.__dlDeleteControlsLoaded) return;
+  if(typeof db==='undefined' || window.__dlDeleteControlsLoaded) return;
   window.__dlDeleteControlsLoaded=true;
   const oldRenderProducts=window.renderProducts;
   window.renderProducts=function(){
