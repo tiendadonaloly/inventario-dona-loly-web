@@ -270,3 +270,11 @@ html[data-font="xlarge"] h1,html[data-font="xlarge"] h2,html[data-font="xlarge"]
 #visualPreferences{border-top:3px solid var(--dl-gold)!important}
 #visualPreferences .actions{margin-top:10px}
 #visualPreferences select{margin-bottom:14px!important}
+
+
+/* Registro diario de transferencias */
+#dailyTransferPanel{border-top:3px solid var(--dl-gold)!important}
+#dailyTransferPanel #dailyTransferSummary{margin-top:12px;line-height:1.7}
+#dailyTransferPanel #dailyTransferList{margin-top:10px}
+#dailyTransferPanel #dailyTransferAmount{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+#dailyTransferPanel .item{background:var(--dl-cream)!important}
