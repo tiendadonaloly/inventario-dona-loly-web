@@ -1,0 +1,40 @@
+INVENTARIO DOÑA LOLY — VERSIÓN WEB/PWA 3.0
+
+CONTENIDO
+- index.html: aplicación web.
+- pwa.js, sw.js y manifest.webmanifest: instalación y caché offline.
+- transfermovil-qr.png: QR original, sin modificar.
+
+INSTALACIÓN
+1. Publica TODO el contenido de esta carpeta en una dirección HTTPS (o ábrelo desde localhost para pruebas). No basta con abrir index.html como archivo local: el navegador exige HTTPS/localhost para instalar la PWA y activar el service worker.
+2. Abre la dirección con Chrome en Android. Usa “Instalar app” si aparece; también puede estar en el menú del navegador.
+3. En iPhone/iPad, abre con Safari y usa Compartir > Añadir a pantalla de inicio.
+
+DATOS Y RESPALDOS
+- La app guarda datos en localStorage del navegador/dispositivo. No hay sincronización entre teléfonos ni servidor de datos.
+- El almacenamiento del navegador NO es un respaldo. Exporta el JSON con frecuencia y guárdalo fuera del teléfono.
+- Para trasladar los datos a otro equipo: exporta el JSON en el equipo anterior e impórtalo en el nuevo.
+- No borres datos del navegador ni desinstales sin tener un respaldo comprobado.
+- La caché offline incluye la interfaz, los iconos y el QR. La actualización de caché solo elimina versiones anteriores de esta misma aplicación; no borra cachés de otras aplicaciones alojadas en el mismo dominio. La primera apertura/instalación requiere cargar la aplicación con conexión.
+
+REGLA TRANSFERMÓVIL
+- Se conserva la regla de V14: recargo del 10% en cobros recibidos de clientes por Transfermóvil, incluyendo cada abono de fiado. No se aplica a transferencias salientes del negocio. La app no verifica el banco; la confirmación es manual.
+
+IMPORTANTE
+- Esta es una versión web/PWA de prueba basada en la interfaz V14. Los datos de la app Android y del navegador son almacenes separados; importa/exporta un respaldo para mover información.
+- Pruebas automatizadas de lógica no sustituyen la prueba de instalación y funcionamiento en Android/iPhone reales.
+
+MEJORA V3
+- Se corrigió la limpieza de caché para no borrar datos de otras PWA del mismo dominio.
+- Se añadieron iconos PNG compatibles con la instalación Android y el icono de pantalla de inicio de iOS.
+- La pantalla offline de reserva solo se usa para navegación; los recursos no disponibles responden con error 503.
+
+
+MEJORA V3
+- Si el almacenamiento falla al guardar una venta, se restaura la contabilidad anterior y se conserva el carrito y el nombre del cliente para reintentar; antes se perdía el carrito aunque la venta no quedara guardada.
+- Se incrementó el identificador de caché a v3 para que el navegador cargue los archivos actualizados.
+- Se ejecutó una batería automatizada de lógica en Chromium; no sustituye pruebas en teléfonos físicos.
+
+
+ACTUALIZACIÓN VISUAL V4
+La interfaz usa la identidad de Mercadito Doña Loly (verde bosque, dorado y crema) y el logotipo original. Esta actualización modifica estilos, cabecera, iconos y caché visual; no modifica la lógica contable ni de ventas.

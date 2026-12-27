@@ -1,0 +1,29 @@
+AUDITORÍA FUNCIONAL — INVENTARIO DOÑA LOLY WEB V3
+Fecha: 26-12-2026
+Entorno: Chromium headless, pruebas automatizadas sobre la interfaz y sus funciones JavaScript. No equivale a instalar en un teléfono físico.
+
+RESULTADO: 11 escenarios aprobados; 0 errores JavaScript de página durante las pruebas.
+
+1. Venta de 500 CUP por Transfermóvil: recargo 50 CUP, total recibido 550 CUP, inventario -1, ganancia 250 CUP y costo recuperado 300 CUP. APROBADO.
+2. Venta fiada de 500 CUP y abono de 200 CUP por Transfermóvil: deuda baja 200 CUP, recibido 220 CUP, recargo 20 CUP, ganancia acumulada 100 CUP (80 CUP de margen proporcional + 20 CUP de recargo). APROBADO.
+3. Gasto de 200 CUP con ganancia suficiente: reduce reserva de ganancias y efectivo, mantiene intacto el capital aportado. APROBADO.
+4. Gasto superior a la ganancia disponible: se rechaza sin alterar caja, reserva ni lista de gastos. APROBADO.
+5. Anulación de venta sin reserva suficiente: se bloquea y no modifica venta, inventario ni saldo Transfermóvil. APROBADO.
+6. Anulación con fondos suficientes: revierte saldo Transfermóvil, ganancia, costo recuperado e inventario. APROBADO.
+7. Fallo simulado del almacenamiento al guardar una venta: no queda venta ni descuento de inventario; V3 conserva el carrito y el nombre del cliente para reintentar. APROBADO.
+8. Apertura de paquete de 7 unidades: descuenta 1 paquete y añade 7 unidades pequeñas, sin alterar el dinero. APROBADO.
+9. Venta de 1 unidad pequeña: descuenta solo 1 unidad, registra su costo de 200 CUP y mantiene el paquete grande restante. APROBADO.
+10. Importación de respaldo antiguo: carga productos/ventas y deja caja, Transfermóvil, capital y fondos no contenidos en el archivo en cero, sin inventar saldos. APROBADO.
+11. Importación de respaldo actual: recupera los saldos de efectivo, Transfermóvil, capital, dinero recuperado, ganancias y existencias del archivo. APROBADO.
+
+CAMBIO INTRODUCIDO EN V3
+Si localStorage falla durante el guardado de una venta, V2 restauraba la contabilidad previa pero vaciaba el carrito antes de confirmar el guardado. V3 restaura también el carrito y el nombre del cliente para que se pueda reintentar. Se actualizó el identificador de caché del service worker a v3.
+
+PENDIENTE DE VALIDACIÓN FÍSICA
+- Instalar desde HTTPS en Android y comprobar persistencia al cerrar/reabrir.
+- Probar exportar y volver a importar un JSON descargado desde el propio teléfono.
+- Probar funcionamiento offline después de la primera carga y la actualización del service worker.
+- Probar Safari/iPhone y añadir a pantalla de inicio.
+- Comprobar impresión/QR y flujos reales con el negocio.
+
+No se ha compilado APK ni se afirma que la instalación móvil haya sido probada. El QR incluido se conserva sin modificación.
