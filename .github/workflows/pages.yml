@@ -32,6 +32,7 @@ jobs:
           cp -R unpacked/Inventario_Dona_Loly_WEB_V3/. _site/
           cp visual-theme.css _site/visual-theme.css
           cp sw.js _site/sw.js
+          cp delete-controls.js _site/delete-controls.js
           sed -i 's#</head>#<link rel="stylesheet" href="visual-theme.css"></head>#' _site/index.html
           sed -i 's/#10243a/#123c2b/g' _site/index.html
           python3 - <<'PY'
@@ -147,6 +148,7 @@ jobs:
           s = s.replace("collectedProfit=realizedSalesProfit+collectionFees,", "collectedProfit=realizedSalesProfit+collectionFees+manualTransferFees,", 1)
           s = s.replace("rRevenue.textContent=money(revenue);", "rRevenue.textContent=money(revenue+transferRecords.filter(t=>t.source==='manual').reduce((a,t)=>a+(+t.amount||0),0));", 1)
           s = s.replace("rTransferSales.textContent=money(sales.filter(s=>s.pay==='Transfermóvil').reduce((a,s)=>a+(+s.paid||0),0)+activeCollections.filter(x=>x.pay==='Transfermóvil').reduce((a,x)=>a+(+x.amount||0),0));", "rTransferSales.textContent=money(sales.filter(s=>s.pay==='Transfermóvil').reduce((a,s)=>a+(+s.paid||0),0)+activeCollections.filter(x=>x.pay==='Transfermóvil').reduce((a,x)=>a+(+x.amount||0),0));document.getElementById('rTransferDayTotal').textContent=money(todayTransferTotal);document.getElementById('rTransferDayFee').textContent=money(todayTransferFee);", 1)
+          s = s.replace('</body>', '<script src="delete-controls.js"></script></body>')
           p.write_text(s, encoding="utf-8")
           PY
           test -f _site/index.html
