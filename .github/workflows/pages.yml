@@ -33,8 +33,11 @@ jobs:
           cp visual-theme.css _site/visual-theme.css
           cp sw.js _site/sw.js
           cp delete-controls.js _site/delete-controls.js
-          sed -i 's#</head>#<link rel="stylesheet" href="visual-theme.css"></head>#' _site/index.html
+          cp dashboard-layout.css _site/dashboard-layout.css
+          cp dashboard-layout.js _site/dashboard-layout.js
+          sed -i 's#</head>#<link rel="stylesheet" href="visual-theme.css"><link rel="stylesheet" href="dashboard-layout.css"></head>#' _site/index.html
           sed -i 's/#10243a/#123c2b/g' _site/index.html
+          sed -i 's#</body>#<script src="dashboard-layout.js"></script></body>#' _site/index.html
           python3 - <<'PY'
           from pathlib import Path
           p = Path("_site/index.html")
