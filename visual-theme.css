@@ -278,3 +278,225 @@ html[data-font="xlarge"] h1,html[data-font="xlarge"] h2,html[data-font="xlarge"]
 #dailyTransferPanel #dailyTransferList{margin-top:10px}
 #dailyTransferPanel #dailyTransferAmount{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
 #dailyTransferPanel .item{background:var(--dl-cream)!important}
+
+
+/* ─────────────────────────────────────────────────────────────
+   REDISEÑO VISUAL PROFESIONAL · capa exclusivamente CSS
+   No altera formularios, eventos, cálculos ni almacenamiento.
+   ───────────────────────────────────────────────────────────── */
+:root{
+  --dl-shadow:0 10px 28px rgba(18,48,32,.065);
+  --dl-shadow-hover:0 15px 34px rgba(18,48,32,.11);
+}
+html{scroll-padding-top:105px}
+body{
+  background:
+    radial-gradient(ellipse at 50% -12%,rgba(255,255,255,.98),transparent 35rem),
+    linear-gradient(180deg,#f8f7f1 0%,#f1f2eb 100%);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+header{
+  padding-top:14px!important;
+  padding-bottom:13px!important;
+  background:
+    radial-gradient(ellipse at 88% 0%,rgba(216,177,95,.14),transparent 17rem),
+    linear-gradient(120deg,#102f22 0%,#174a32 60%,#1c5a3b 100%)!important;
+  border-bottom:2px solid #d6b15f!important;
+  box-shadow:0 8px 26px rgba(12,43,28,.17)!important;
+}
+header:has(.brandlogo) .brand{display:block!important}
+header:has(.brandlogo) .brand::before{display:none!important}
+header .brandhead{gap:14px}
+header .brandlogo{
+  width:64px!important;height:64px!important;flex:0 0 64px!important;
+  border:2px solid #d6b15f!important;border-radius:18px!important;
+  box-shadow:0 4px 15px rgba(0,0,0,.2)!important;
+}
+header .brand{
+  color:#fff9e9!important;
+  font-family:Georgia,"Times New Roman",serif!important;
+  font-size:clamp(19px,4.4vw,25px)!important;
+  font-weight:800!important;letter-spacing:.025em!important;
+}
+header .brand span{color:#e7c978!important}
+header .sub{
+  color:#f0dfb4!important;opacity:1!important;
+  font-size:9px!important;font-weight:850!important;
+  letter-spacing:.16em!important;
+}
+header .brandtag{
+  color:#d8e6da!important;font-size:9px!important;
+  letter-spacing:.12em!important;font-weight:650;
+}
+header .headtools,header .installbar{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin-top:10px!important;
+}
+main{
+  max-width:1120px!important;
+  padding:25px 18px 120px!important;
+}
+main section{animation:dl-enter .18s ease-out}
+h1{
+  margin:5px 0 21px!important;padding:0 0 14px!important;
+  color:#153e2b!important;
+  font-family:Georgia,"Times New Roman",serif!important;
+  font-size:clamp(25px,4.8vw,32px)!important;
+  line-height:1.14!important;font-weight:800!important;
+  letter-spacing:-.025em!important;
+  border-bottom:1px solid #e4ddcc!important;
+}
+h1::after{
+  width:70px!important;height:3px!important;
+  background:linear-gradient(90deg,#c49b43,#ead49a)!important;
+}
+h2{
+  margin:20px 0 12px!important;
+  color:#194832!important;
+  font-family:Georgia,"Times New Roman",serif!important;
+  font-size:19px!important;font-weight:750!important;
+}
+.grid{gap:14px!important}
+.metric,.panel,.item{
+  border:1px solid #e7e8df!important;
+  border-radius:18px!important;
+  background:rgba(255,255,252,.97)!important;
+  box-shadow:0 5px 18px rgba(24,53,36,.055)!important;
+}
+.metric{
+  min-width:0;position:relative;overflow:hidden;
+  padding:17px 16px 16px!important;
+  border-top:3px solid #d6b15f!important;
+  transition:transform .16s ease,box-shadow .16s ease;
+}
+.metric::after{
+  content:"";position:absolute;right:-25px;bottom:-34px;
+  width:92px;height:92px;border-radius:50%;
+  background:radial-gradient(circle,rgba(214,177,95,.13),rgba(214,177,95,0) 70%);
+  pointer-events:none;
+}
+.metric .muted{
+  color:#68776c!important;font-size:11px!important;
+  font-weight:800!important;letter-spacing:.025em;
+}
+.metric b{
+  position:relative;z-index:1;
+  margin-top:9px!important;color:#17462f!important;
+  font-size:clamp(21px,4.2vw,27px)!important;
+  font-weight:850!important;letter-spacing:-.035em;
+}
+.panel{
+  margin:15px 0!important;padding:19px!important;
+  box-shadow:0 7px 22px rgba(24,53,36,.05)!important;
+}
+.item{
+  padding:14px 15px!important;
+  box-shadow:0 3px 11px rgba(24,53,36,.035)!important;
+}
+.item strong{color:#203f2d!important;font-weight:800!important}
+.list{gap:10px!important}
+.price{color:#1c6841!important;font-weight:900!important}
+.row{gap:12px}
+.actions{gap:10px}
+button,.btn{
+  min-height:44px!important;padding:11px 16px!important;
+  border-radius:12px!important;
+  background:linear-gradient(135deg,#246c47,#164a32)!important;
+  box-shadow:0 3px 9px rgba(18,60,43,.12)!important;
+  font-size:13px!important;font-weight:800!important;
+  letter-spacing:.005em;
+}
+button:hover,.btn:hover{
+  filter:brightness(1.045);
+  box-shadow:0 6px 15px rgba(18,60,43,.16)!important;
+}
+button.secondary,.secondary{
+  background:#f3efdf!important;color:#244b35!important;
+  border:1px solid #e6dcc2!important;box-shadow:none!important;
+}
+button.danger,.danger{
+  background:#fff1ed!important;color:#a43d33!important;
+  border:1px solid #efd0c8!important;box-shadow:none!important;
+}
+input,select{
+  min-height:47px!important;padding:12px 14px!important;
+  margin:6px 0 13px!important;
+  border:1px solid #dcded4!important;border-radius:11px!important;
+  background:#fff!important;color:#24372c!important;
+  font-size:14px!important;
+  box-shadow:inset 0 1px 2px rgba(25,45,31,.025)!important;
+}
+input:focus,select:focus{
+  outline:3px solid rgba(214,177,95,.2)!important;
+  border-color:#b99a56!important;
+}
+label{
+  color:#526458!important;font-size:12px!important;
+  font-weight:800!important;letter-spacing:.015em;
+}
+.formgrid{gap:11px!important}
+.notice{
+  border-left:4px solid #d2ad5c!important;
+  border-radius:12px!important;
+  background:linear-gradient(110deg,#fff9e9,#fffefa)!important;
+  color:#69572e!important;line-height:1.55;
+}
+.empty{
+  padding:34px 15px!important;border:1px dashed #d9d5c7!important;
+  border-radius:16px!important;background:#fffefa!important;
+}
+.pill{
+  border:1px solid #d2e3d1!important;
+  background:#edf5eb!important;color:#28613e!important;
+  font-weight:800!important;
+}
+.tabs{
+  gap:5px!important;padding:9px 8px max(10px,env(safe-area-inset-bottom))!important;
+  background:rgba(17,57,39,.98)!important;
+  border-top:2px solid #d6b15f!important;
+  box-shadow:0 -8px 25px rgba(17,49,34,.14)!important;
+}
+.tabs button{
+  min-height:54px!important;min-width:65px!important;
+  padding:6px 9px!important;border-radius:12px!important;
+  font-size:10px!important;font-weight:750!important;
+}
+.tabs button span{font-size:20px!important;margin-bottom:4px!important}
+.tabs button.active{
+  color:#173b29!important;
+  background:linear-gradient(155deg,#fbefcf,#e8cb80)!important;
+  border:1px solid #f3e2b7!important;
+  box-shadow:0 3px 10px rgba(0,0,0,.13)!important;
+}
+#transferQRPanel{
+  border-color:#e5d7b7!important;
+  background:linear-gradient(145deg,#fffefa,#f7f1e3)!important;
+}
+#transferQRPanel img{
+  border:7px solid #fff!important;border-radius:15px!important;
+  box-shadow:0 6px 20px rgba(25,43,30,.12)!important;
+}
+:focus-visible{outline:3px solid rgba(199,160,77,.6)!important;outline-offset:2px}
+@media(min-width:760px){
+  main{padding:30px 24px 125px!important}
+  .grid{gap:17px!important}
+  .metric{padding:20px!important}
+  .panel{padding:22px!important}
+  .tabs button{min-width:78px!important;flex:0 1 112px!important}
+}
+@media(max-width:520px){
+  main{padding:18px 12px 116px!important}
+  h1{font-size:25px!important;margin-bottom:17px!important}
+  .grid{gap:10px!important}
+  .metric{padding:13px 12px!important;border-radius:15px!important}
+  .metric b{font-size:19px!important}
+  .panel{padding:14px!important;border-radius:15px!important}
+  .item{padding:12px!important}
+  .tabs button{min-width:59px!important;padding:5px 5px!important;font-size:9px!important}
+  .tabs button span{font-size:18px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  main section,.metric,button,.btn{animation:none!important;transition:none!important}
+}
