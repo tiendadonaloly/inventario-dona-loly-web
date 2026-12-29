@@ -84,3 +84,7 @@ body>nav.tabs{position:fixed!important;left:0!important;right:0!important;bottom
 body>nav.tabs>button{display:flex!important;flex:1 1 20%!important;min-width:0!important;max-width:20%!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-height:52px!important;padding:5px 2px!important;border-radius:10px!important;background:transparent!important;color:#edf2f6!important;font-size:9px!important;white-space:nowrap!important;box-shadow:none!important}
 body>nav.tabs>button.active{background:linear-gradient(155deg,#fff4dc,#efd59a)!important;color:#3d5265!important}body>nav.tabs>button.dl-more-trigger{display:flex!important}body>nav.tabs>button.dl-hidden-tab{display:none!important}body>nav.tabs>button span{font-size:18px!important}
 }
+/* Correcciones: botón Más y retirada del distintivo DL duplicado. */
+.dl-topbar .brand::before{display:none!important;content:none!important}
+.dl-mobile-more-menu{position:fixed!important;right:10px!important;bottom:calc(76px + env(safe-area-inset-bottom))!important;z-index:9999!important;max-height:65vh!important;overflow-y:auto!important}
+@media(max-width:620px){body>nav.tabs>button.dl-more-trigger{display:flex!important;flex:1 1 20%!important;max-width:20%!important}}
