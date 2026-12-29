@@ -11,20 +11,23 @@
   function syncNav(button){window.setTimeout(()=>desktopNav.querySelectorAll('button[data-tab]').forEach(item=>item.classList.toggle('active',item.dataset.tab===button.dataset.tab)),0)}
   [desktopNav,mobileNav].forEach(nav=>nav.addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)syncNav(b)}));
   const home=document.getElementById('home');
-  // En móvil se muestran cuatro destinos principales; el resto permanece accesible en «Más».
+  // Menú móvil «Más»: panel flotante fuera de la barra para evitar recortes.
   if(mobileNav){
-   const all=[...mobileNav.querySelectorAll(':scope > button[data-tab]')];
+   const all=[...mobileNav.querySelectorAll('button[data-tab]')];
    const keep=new Set(['home','products','sales','cash']);
    const hidden=all.filter(b=>!keep.has(b.dataset.tab));
    hidden.forEach(b=>b.classList.add('dl-hidden-tab'));
    if(hidden.length){
-    mobileNav.style.position='relative';
     const more=document.createElement('button');more.type='button';more.className='dl-more-trigger';more.setAttribute('aria-label','Más secciones');more.setAttribute('aria-expanded','false');more.innerHTML='<span aria-hidden="true">•••</span><span>Más</span>';
     const menu=document.createElement('div');menu.className='dl-mobile-more-menu';menu.setAttribute('role','menu');
-    hidden.forEach(original=>{const item=document.createElement('button');item.type='button';item.setAttribute('role','menuitem');item.textContent=original.textContent.trim();item.addEventListener('click',()=>{menu.classList.remove('open');more.setAttribute('aria-expanded','false');original.click()});menu.appendChild(item)});
-    more.addEventListener('click',()=>{const open=menu.classList.toggle('open');more.setAttribute('aria-expanded',String(open))});
-    mobileNav.append(menu,more);
-    document.addEventListener('click',e=>{if(!mobileNav.contains(e.target)){menu.classList.remove('open');more.setAttribute('aria-expanded','false')}});
+    hidden.forEach(original=>{
+     const item=document.createElement('button');item.type='button';item.setAttribute('role','menuitem');item.textContent=original.textContent.trim();
+     item.addEventListener('click',()=>{menu.classList.remove('open');more.setAttribute('aria-expanded','false');original.click()});
+     menu.appendChild(item);
+    });
+    more.addEventListener('click',e=>{e.stopPropagation();const open=!menu.classList.contains('open');menu.classList.toggle('open',open);more.setAttribute('aria-expanded',String(open))});
+    mobileNav.appendChild(more);document.body.appendChild(menu);
+    document.addEventListener('click',e=>{if(!menu.contains(e.target)&&!more.contains(e.target)){menu.classList.remove('open');more.setAttribute('aria-expanded','false')}});
    }
   }
 
