@@ -31,6 +31,7 @@ jobs:
           unzip -q "$ZIP_FILE" -d unpacked
           cp -R unpacked/Inventario_Dona_Loly_WEB_V3/. _site/
           cp visual-theme.css _site/visual-theme.css
+          cp dona-loly-logo.webp _site/dona-loly-logo.webp
           cp sw.js _site/sw.js
           cp delete-controls.js _site/delete-controls.js
           cp dashboard-layout.css _site/dashboard-layout.css
@@ -252,6 +253,17 @@ jobs:
           if s.count(reset_old) != 1:
               raise SystemExit("No se encontró exactamente resetData; se cancela la publicación.")
           s = s.replace(reset_old, reset_new, 1)
+          # Logotipo circular y limpieza única de productos de prueba; se conserva el historial financiero.
+          header_old = '<header><div class="brand">MERCADITO DOÑA LOLY</div><div class="sub">INVENTARIO · VENTAS · CAJA</div>'
+          header_new = '<header><div class="dl-brand-lockup"><img src="dona-loly-logo.webp" alt="Logotipo de Mercadito Doña Loly"><div class="dl-brand-copy"><div class="brand">MERCADITO DOÑA LOLY</div><div class="sub">INVENTARIO · VENTAS · CAJA</div></div></div>'
+          if s.count(header_old) != 1: raise SystemExit("No se encontró el encabezado esperado para colocar el logotipo circular.")
+          s = s.replace(header_old, header_new, 1)
+          load_old = "function load(){try{return {...blank(),...JSON.parse(localStorage.getItem(KEY)||'{}'),version:14}}catch(e){return blank()}}"
+          load_new = "const PRODUCT_CLEANUP_KEY='dona-loly-test-products-cleared-v1';\nfunction load(){try{let saved=JSON.parse(localStorage.getItem(KEY)||'{}'),data={...blank(),...saved,version:14};if(!localStorage.getItem(PRODUCT_CLEANUP_KEY)){data.products=[];data.stock={};localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem(PRODUCT_CLEANUP_KEY,'1')}return data}catch(e){return blank()}}"
+          if s.count(load_old) != 1: raise SystemExit("No se encontró la función load esperada para limpiar los productos de prueba.")
+          s = s.replace(load_old, load_new, 1)
+          logo_css = Path("_site/dashboard-layout.css")
+          logo_css.write_text(logo_css.read_text(encoding="utf-8") + "\n.dl-brand-lockup{display:flex;align-items:center;gap:12px;min-width:0}\n.dl-brand-lockup img{width:58px;height:58px;flex:0 0 58px;object-fit:cover;border-radius:50%;background:#fff;border:3px solid #e3c779;box-shadow:0 3px 12px #071d142e}\n.dl-brand-copy{min-width:0}\n@media(max-width:620px){.dl-brand-lockup{gap:9px}.dl-brand-lockup img{width:48px;height:48px;flex-basis:48px}}\n", encoding="utf-8")
           p.write_text(s, encoding="utf-8")
           PY
           test -f _site/index.html
