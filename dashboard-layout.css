@@ -16,3 +16,40 @@ html,body{min-height:100%;background:var(--dl-cream)}body{background:radial-grad
 @media(max-width:899px){.dl-main{width:calc(100% - 28px)!important;padding-top:20px!important}.dl-dashboard-hero{padding:20px}.dl-hero-mark{flex-basis:88px;width:88px;height:88px}.dl-hero-mark span{font-size:31px}}
 @media(max-width:620px){.dl-topbar{min-height:76px;padding:11px 13px!important}.dl-topbar .brand{font-size:18px!important}.dl-topbar .sub{font-size:8px!important}.dl-main{width:calc(100% - 22px)!important;padding:16px 0 112px!important}.dl-dashboard-hero{gap:10px;padding:18px 16px;border-radius:17px}.dl-dashboard-hero h1{font-size:25px!important}.dl-hero-subtitle{max-width:34ch;font-size:11px}.dl-hero-mark{flex-basis:66px;width:66px;height:66px}.dl-hero-mark span{font-size:25px}.dl-hero-mark small{font-size:6px}.dl-main .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}.dl-main .metric{min-height:104px;padding:13px!important;border-radius:14px!important}.dl-main .metric b{margin-top:9px!important;font-size:20px!important}.dl-main .panel{padding:14px!important;border-radius:14px!important}.dl-shortcut-grid{grid-template-columns:1fr}.dl-shortcut-grid button{min-height:60px}.dl-section-title{font-size:25px!important}.dl-main .formgrid{grid-template-columns:1fr 1fr!important}body>nav.tabs{display:flex!important;justify-content:flex-start!important;gap:3px!important;padding:7px 4px max(8px,env(safe-area-inset-bottom))!important;background:#103a29!important;border-top:2px solid var(--dl-gold)!important;box-shadow:0 -7px 22px #0f302026!important}body>nav.tabs button{min-width:59px!important;flex:0 0 auto!important;min-height:50px;padding:5px 7px!important;border-radius:10px!important;background:transparent!important;color:#e1e9df!important;font-size:9px!important;box-shadow:none!important}body>nav.tabs button.active{background:linear-gradient(155deg,#f8ebca,#e5c777)!important;color:#183c29!important}body>nav.tabs span{font-size:18px!important}}
 @media(prefers-reduced-motion:reduce){.dl-main *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* PALETA 2 — blanco grisáceo, azul acero y ámbar */
+:root{--dl-deep:#263746;--dl-forest:#48677f;--dl-gold:#d9a441;--dl-cream:#f3f5f7;--dl-card:#ffffff;--dl-ink:#293744;--dl-muted:#788592;--dl-border:#e1e6eb;--dl-shadow:0 8px 24px rgba(36,55,72,.07)}
+html,body{background:#f3f5f7!important;color:#293744!important}
+body{background:linear-gradient(180deg,#f8f9fb 0,#f1f4f6 100%)!important}
+.dl-topbar{background:linear-gradient(110deg,#344b60,#506d83)!important;border-bottom:3px solid #d9a441!important;box-shadow:0 5px 20px rgba(37,56,73,.13)!important}
+.dl-topbar .brand{color:#fff!important}.dl-topbar .sub{color:#f1d59e!important}.dl-topbar .netstate{color:#e4edf3!important}
+.dl-dashboard-hero{border:1px solid #dce3e9!important;background:linear-gradient(115deg,#fff 0,#f8fafb 70%,#edf2f5 100%)!important;box-shadow:0 8px 24px rgba(36,55,72,.06)!important}
+.dl-eyebrow{color:#bd8730!important}.dl-dashboard-hero h1{color:#293e50!important}.dl-hero-subtitle{color:#71808c!important}
+.dl-hero-mark{border:1px solid #e3c17c!important;background:radial-gradient(circle at 35% 25%,#fff9e9,#f0d8a4 75%,#e3bd70)!important;color:#3e586d!important;box-shadow:inset 0 0 0 6px #ffffff75,0 5px 15px #40586c13!important}
+.dl-main .metric{border:1px solid #e1e6eb!important;border-top:3px solid #d9a441!important;background:#fff!important;box-shadow:0 7px 20px rgba(36,55,72,.055)!important}
+.dl-main .metric b{color:#344e63!important}
+.dl-main .panel,.dl-main .item{border:1px solid #e1e6eb!important;background:#fff!important;box-shadow:0 7px 20px rgba(36,55,72,.05)!important}
+.dl-main .panel h2{color:#344e63!important}.dl-main .item strong{color:#3f5e77!important}
+.dl-main .notice{border:1px solid #f0dfbd!important;border-left:4px solid #d9a441!important;background:#fffaf0!important;color:#705b38!important}
+.dl-main button,.dl-main .btn{background:linear-gradient(135deg,#58788f,#3e5b72)!important;color:#fff!important;box-shadow:0 3px 9px rgba(50,75,95,.16)!important}
+.dl-main button.secondary,.dl-main .secondary{background:#edf2f5!important;color:#405d73!important;border-color:#d8e1e8!important}
+.dl-main button.danger,.dl-main .danger{background:#fff1ef!important;color:#a8463e!important;border-color:#efd4d0!important}
+.dl-main input,.dl-main select{border:1px solid #d7dfe6!important;background:#fff!important;color:#293744!important}
+.dl-main input:focus,.dl-main select:focus{outline:3px solid #d9a44135!important;border-color:#c4933e!important}
+.dl-main label{color:#566777!important}
+.dl-shortcut-grid button{background:#fff!important;color:#3e596f!important;border:1px solid #e0e6eb!important;box-shadow:0 3px 10px rgba(36,55,72,.045)!important}
+.dl-shortcut-grid small{color:#82909b!important}.dl-shortcut-icon{background:#edf2f5!important;color:#4d6c84!important}.dl-arrow{color:#c28d36!important}
+.dl-section-title{color:#344e63!important;border-bottom-color:#dfe5ea!important}.dl-section-title:after{background:#d9a441!important}
+.dl-main .empty{border:1px dashed #d4dde5!important;background:#fff!important}
+@media(min-width:900px){
+.dl-sidebar{background:linear-gradient(180deg,#405d73,#30485c)!important;border-right:1px solid #d9a441!important;box-shadow:4px 0 18px rgba(36,55,72,.07)!important}
+.dl-sidebar-label{color:#f0ce8b!important}.dl-sidebar-business{color:#f0f4f7!important}
+.dl-side-nav button{color:#e7edf2!important}
+.dl-side-nav button.active{border-color:#e9d2a1!important;background:linear-gradient(100deg,#fff5df,#f0d79f)!important;color:#3d5265!important;box-shadow:0 3px 10px #172b3b20!important}
+.dl-sidebar-foot{border-top-color:#ffffff28!important;color:#d2dce4!important}
+}
+@media(max-width:620px){
+body>nav.tabs{background:#405d73!important;border-top:3px solid #d9a441!important;box-shadow:0 -6px 18px rgba(36,55,72,.12)!important}
+body>nav.tabs button{background:transparent!important;color:#e8eef3!important}
+body>nav.tabs button.active{background:linear-gradient(155deg,#fff4dc,#efd59a)!important;color:#3d5265!important}
+}
