@@ -170,6 +170,9 @@ jobs:
           PY
           test -f _site/index.html
           test -f _site/visual-theme.css
+          test -f _site/dashboard-layout.css
+          test -f _site/dashboard-layout.js
+          grep -q 'dl-dashboard-hero' _site/dashboard-layout.js
           grep -q 'Cárnicos' _site/index.html
           grep -q 'toggleCustomCategory' _site/index.html
       - uses: actions/upload-pages-artifact@v3
