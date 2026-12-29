@@ -1,4 +1,4 @@
-const CACHE = 'dona-loly-web-v12';
+const CACHE = 'dona-loly-web-v13';
 const CACHE_PREFIX = 'dona-loly-web-';
 const CORE = ['./', './index.html', './visual-theme.css', './dashboard-layout.css', './dashboard-layout.js', './manifest.webmanifest', './pwa.js', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './transfermovil-qr.png', './delete-controls.js'];
 self.addEventListener('install', event => {
