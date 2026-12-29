@@ -166,6 +166,56 @@ jobs:
           missing_checks = [item for item in required_checks if item not in s]
           if missing_checks:
               raise SystemExit("Falló la validación de los cambios contables: " + ", ".join(missing_checks))
+          # Validaciones funcionales: carrito con datos vigentes y comprobación de stock al confirmar.
+          def replace_once(old, new, label):
+              global s
+              count = s.count(old)
+              if count != 1:
+                  raise SystemExit(f"Validación funcional {label}: se esperaba 1 coincidencia y se encontraron {count}.")
+              s = s.replace(old, new, 1)
+
+          replace_once(
+              "function addCart(id){let p=db.products.find(x=>x.id===id);if(!p)return;let c=cart.find(x=>x.pid===id);let available=+db.stock[id]||0;if((c?.qty||0)+1>available)return alert('No hay existencia suficiente.');if(c)c.qty++;else cart.push({pid:id,name:p.name,qty:1,price:+p.price,cost:+p.cost});renderCart()}",
+              "function addCart(id){let p=db.products.find(x=>x.id===id);if(!p)return;let c=cart.find(x=>x.pid===id);let available=+db.stock[id]||0;if((c?.qty||0)+1>available)return alert('No hay existencia suficiente.');if(c)c.qty++;else cart.push({pid:id,qty:1});renderCart()}",
+              "carrito dinámico")
+          replace_once(
+              "function saleSubtotal(){return cart.reduce((a,x)=>a+x.qty*x.price,0)}",
+              "function saleSubtotal(){return cart.reduce((a,x)=>{let p=db.products.find(v=>v.id===x.pid);return a+(p?x.qty*(+p.price||0):0)},0)}",
+              "subtotal actualizado")
+          replace_once(
+              "function renderCart(){let el=document.getElementById('cartList');if(!el)return;el.innerHTML=cart.map((x,i)=>`<div class=\"item row\"><div><strong>`{esc(x.name)}</strong><span class=\"muted small\">`{x.qty} × `{money(x.price)}</span></div><div><b>`{money(x.qty*x.price)}</b> <button class=\"danger\" onclick=\"cart.splice(`{i},1);renderCart()\">×</button></div></div>`).join('')||'<div class=\"muted small\">El carrito está vacío.</div>';let sub=saleSubtotal(),fee=saleTransferFee(sub,salePay.value);document.getElementById('cartSubtotal').textContent=money(sub);document.getElementById('cartFee').textContent=money(fee);cartTotal.textContent=money(sub+fee);toggleTransferQR()}",
+              "function renderCart(){let el=document.getElementById('cartList');if(!el)return;cart=cart.filter(x=>db.products.some(p=>p.id===x.pid));let lines=cart.map(x=>{let p=db.products.find(v=>v.id===x.pid);return {...x,name:p.name,price:Number(p.price),cost:Number(p.cost)}});el.innerHTML=lines.map((x,i)=>`<div class=\"item row\"><div><strong>`{esc(x.name)}</strong><span class=\"muted small\">`{x.qty} × `{money(x.price)}</span></div><div><b>`{money(x.qty*x.price)}</b> <button class=\"danger\" onclick=\"cart.splice(`{i},1);renderCart()\">×</button></div></div>`).join('')||'<div class=\"muted small\">El carrito está vacío.</div>';let sub=saleSubtotal(),fee=saleTransferFee(sub,salePay.value);document.getElementById('cartSubtotal').textContent=money(sub);document.getElementById('cartFee').textContent=money(fee);cartTotal.textContent=money(sub+fee);toggleTransferQR()}",
+              "renderizado del carrito")
+          replace_once(
+              "function completeSale(){if(!cart.length)return alert('Añade productos primero.');let subtotal=saleSubtotal(),pay=salePay.value,fiado=pay==='Fiado',transferFee=saleTransferFee(subtotal,pay),total=subtotal+transferFee,productProfit=cart.reduce((a,x)=>a+x.qty*(x.price-x.cost),0),profit=productProfit+transferFee;if(fiado&&!saleClient.value.trim())return alert('Escribe el nombre del cliente fiado.');let items=cart.map(x=>({...x,subtotal:x.qty*x.price}));items.forEach(x=>db.stock[x.pid]-=x.qty);",
+              "function completeSale(){if(!cart.length)return alert('Añade productos primero.');let items=cart.map(x=>{let p=db.products.find(v=>v.id===x.pid);return p?{pid:p.id,name:p.name,qty:Number(x.qty),price:Number(p.price),cost:Number(p.cost),subtotal:Number(x.qty)*Number(p.price)}:null});if(items.some(x=>!x))return alert('Uno de los productos del carrito ya no existe. Actualiza el carrito antes de continuar.');for(let x of items){let available=Number(db.stock[x.pid])||0;if(!Number.isFinite(x.qty)||x.qty<=0||x.qty>available)return alert('La existencia de '+x.name+' cambió. Disponible: '+available+'. Corrige la cantidad antes de registrar.');if(!Number.isFinite(x.price)||!Number.isFinite(x.cost)||x.price<0||x.cost<0)return alert('El precio o costo de '+x.name+' no es válido.');if(x.price<x.cost)return alert('No se puede registrar '+x.name+' por debajo de su costo actual ('+money(x.cost)+'). Ajusta el precio o el costo antes de continuar para evitar saldos contables incorrectos.');}let subtotal=items.reduce((a,x)=>a+x.subtotal,0),pay=salePay.value,fiado=pay==='Fiado',transferFee=saleTransferFee(subtotal,pay),total=subtotal+transferFee,productProfit=items.reduce((a,x)=>a+x.qty*(x.price-x.cost),0),profit=productProfit+transferFee;if(fiado&&!saleClient.value.trim())return alert('Escribe el nombre del cliente fiado.');items.forEach(x=>db.stock[x.pid]-=x.qty);",
+              "validación de venta")
+          replace_once(
+              "document.getElementById('mProfit').textContent=money(sales.reduce((a,x)=>a+(+x.profit||0),0)+(db.collections||[]).filter(x=>sales.some(s=>+s.folio===+x.folio)).reduce((a,x)=>a+(+x.transferFee||0),0));",
+              "document.getElementById('mProfit').textContent=money(sales.reduce((a,x)=>a+(+x.profit||0),0)+(db.collections||[]).filter(x=>sales.some(s=>+s.folio===+x.folio)).reduce((a,x)=>a+(+x.transferFee||0),0)+(db.transfers||[]).filter(t=>!t.voided&&t.source==='manual').reduce((a,t)=>a+(+t.transferFee||0),0));",
+              "ganancia del panel")
+          replace_once(
+              "let transferRecords=(db.transfers||[]).filter(t=>!t.voided),manualTransferFees=transferRecords.filter(t=>t.source==='manual').reduce((a,t)=>a+(+t.transferFee||0),0),todayTransfers=transferTodayRows(),todayTransferTotal=todayTransfers.reduce((a,t)=>a+(+t.amount||0),0),todayTransferFee=todayTransfers.reduce((a,t)=>a+(+t.transferFee||0),0);",
+              "let transferRecords=(db.transfers||[]).filter(t=>!t.voided),manualTransfers=transferRecords.filter(t=>t.source==='manual'),manualTransferTotal=manualTransfers.reduce((a,t)=>a+(+t.amount||0),0),manualTransferFees=manualTransfers.reduce((a,t)=>a+(+t.transferFee||0),0),todayTransfers=transferTodayRows(),todayTransferTotal=todayTransfers.reduce((a,t)=>a+(+t.amount||0),0),todayTransferFee=todayTransfers.reduce((a,t)=>a+(+t.transferFee||0),0);",
+              "totales de transferencias manuales")
+          replace_once(
+              "rSalesTotal.textContent=money(salesTotal);rRevenue.textContent=money(revenue);",
+              "rSalesTotal.textContent=money(salesTotal);rRevenue.textContent=money(revenue+manualTransferTotal);",
+              "total recibido")
+          replace_once(
+              "rTransferSales.textContent=money(sales.filter(s=>s.pay==='Transfermóvil').reduce((a,s)=>a+(+s.paid||0),0)+activeCollections.filter(x=>x.pay==='Transfermóvil').reduce((a,x)=>a+(+x.amount||0),0));",
+              "rTransferSales.textContent=money(sales.filter(s=>s.pay==='Transfermóvil').reduce((a,s)=>a+(+s.paid||0),0)+activeCollections.filter(x=>x.pay==='Transfermóvil').reduce((a,x)=>a+(+x.amount||0),0)+manualTransferTotal);",
+              "total de Transfermóvil")
+          functional_checks = [
+              "function addCart(id){let p=db.products.find(x=>x.id===id);if(!p)return;let c=cart.find(x=>x.pid===id);let available=+db.stock[id]||0",
+              "if(x.price<x.cost)return alert('No se puede registrar",
+              "rRevenue.textContent=money(revenue+manualTransferTotal)",
+              "rTransferSales.textContent=money(sales.filter(s=>s.pay==='Transfermóvil').reduce"
+          ]
+          missing = [check for check in functional_checks if check not in s]
+          if missing:
+              raise SystemExit("Falló la validación funcional final: " + ", ".join(missing))
+
           p.write_text(s, encoding="utf-8")
           PY
           test -f _site/index.html
