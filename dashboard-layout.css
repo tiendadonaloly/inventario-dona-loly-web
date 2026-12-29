@@ -93,3 +93,20 @@ body>nav.tabs>button.active{background:linear-gradient(155deg,#fff4dc,#efd59a)!i
 header .brand::before,.dl-topbar .brand::before{content:none!important;display:none!important;width:0!important;height:0!important;flex:0 0 0!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important}
 .dl-mobile-more-menu[role="menu"]{position:fixed!important;z-index:99999!important;max-height:65vh!important;overflow-y:auto!important}
 .dl-mobile-more-menu[role="menu"] button{display:block!important;width:100%!important;min-height:44px!important;padding:10px 12px!important;background:#fff!important;color:#304b61!important;text-align:left!important}
+
+/* Menú «Más»: botones grandes, contraste alto y espacio cómodo para tocar. */
+.dl-mobile-more-menu[role="menu"]{
+ width:min(340px,calc(100vw - 24px))!important;min-width:250px!important;
+ padding:12px!important;max-height:72vh!important;overflow-y:auto!important;
+ border:1px solid #cbd8e3!important;border-radius:18px!important;
+ background:#fff!important;box-shadow:0 16px 42px rgba(28,48,65,.28)!important;
+}
+.dl-mobile-more-menu[role="menu"] button{
+ display:flex!important;align-items:center!important;width:100%!important;
+ min-height:54px!important;padding:13px 15px!important;margin:2px 0!important;
+ border:1px solid #e0e7ed!important;border-radius:11px!important;
+ background:#f7f9fb!important;color:#203b55!important;
+ text-align:left!important;font-size:16px!important;font-weight:700!important;
+ line-height:1.35!important;white-space:normal!important;
+}
+.dl-mobile-more-menu[role="menu"] button:active{background:#e8f0f7!important;border-color:#9bb2c5!important}
