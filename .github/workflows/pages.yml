@@ -221,6 +221,11 @@ jobs:
           if s.count(backup_old) != 1:
               raise SystemExit("No se encontró exactamente el bloque de importación de respaldo; se cancela la publicación.")
           s = s.replace(backup_old, backup_new, 1)
+          capital_old = "function addCapital(){let n=+capitalAmount.value,r=+exchangeRate.value;if(n<=0||r<=0)return alert('Revisa el aporte y la tasa.');db.capitalUSD+=n;db.capitalCUP+=n*r;db.capitalCUPTotal+=n*r;db.cash+=n*r;db.rate=r;db.moves.unshift({ts:Date.now(),type:'capital',desc:'Aporte de capital',amount:n,rate:r});if(!save())return;capitalAmount.value=''}"
+          capital_new = "function addCapital(){let n=Number(capitalAmount.value),r=Number(exchangeRate.value),cup=n*r;if(!Number.isFinite(n)||n<=0||!Number.isFinite(r)||r<=0||!Number.isFinite(cup))return alert('Revisa el aporte y la tasa: ambos deben ser importes válidos y positivos.');db.capitalUSD+=n;db.capitalCUP+=cup;db.capitalCUPTotal+=cup;db.cash+=cup;db.rate=r;db.moves.unshift({ts:Date.now(),type:'capital',desc:'Aporte de capital',amount:n,rate:r});if(!save())return;capitalAmount.value=''}"
+          if s.count(capital_old) != 1:
+              raise SystemExit("No se encontró exactamente addCapital; se cancela la publicación.")
+          s = s.replace(capital_old, capital_new, 1)
           p.write_text(s, encoding="utf-8")
           PY
           test -f _site/index.html
