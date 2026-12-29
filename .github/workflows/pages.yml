@@ -247,6 +247,11 @@ jobs:
           if s.count(cancel_guard_old) != 1:
               raise SystemExit("No se encontró exactamente el inicio de cancelSale; se cancela la publicación.")
           s = s.replace(cancel_guard_old, cancel_guard_new, 1)
+          reset_old = "function resetData(){if(confirm('¿Seguro? Se borrarán los datos locales. Solo continúa si tienes un respaldo.')){localStorage.removeItem(KEY);db=blank();cart=[];renderAll()}}"
+          reset_new = "function resetData(){if(confirm('¿Seguro? Se borrarán los datos locales. Solo continúa si tienes un respaldo.')){localStorage.removeItem(KEY);db=blank();cart=[];lastSavedSnapshot=JSON.stringify(db);renderAll()}}"
+          if s.count(reset_old) != 1:
+              raise SystemExit("No se encontró exactamente resetData; se cancela la publicación.")
+          s = s.replace(reset_old, reset_new, 1)
           p.write_text(s, encoding="utf-8")
           PY
           test -f _site/index.html
