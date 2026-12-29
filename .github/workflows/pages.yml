@@ -226,6 +226,17 @@ jobs:
           if s.count(capital_old) != 1:
               raise SystemExit("No se encontró exactamente addCapital; se cancela la publicación.")
           s = s.replace(capital_old, capital_new, 1)
+          db_old = "let db=load(),cart=[];"
+          db_new = "let db=load(),cart=[],lastSavedSnapshot=JSON.stringify(db);"
+          if s.count(db_old) != 1:
+              raise SystemExit("No se encontró exactamente la inicialización de datos; se cancela la publicación.")
+          s = s.replace(db_old, db_new, 1)
+          save_start = s.find("function save(){")
+          save_end = s.find("\\nfunction money", save_start)
+          if save_start < 0 or save_end < 0:
+              raise SystemExit("No se encontró la función de guardado completa; se cancela la publicación.")
+          save_new = """function save(){let previousRaw=lastSavedSnapshot;try{let diskRaw=localStorage.getItem(KEY);if(diskRaw)previousRaw=diskRaw}catch(e){try{db=previousRaw?{...blank(),...JSON.parse(previousRaw),version:14}:blank();lastSavedSnapshot=previousRaw||JSON.stringify(db);renderAll()}catch(_){db=blank();lastSavedSnapshot=JSON.stringify(db)}alert('No se pudo leer el almacenamiento del teléfono. El cambio fue cancelado y se recuperó el último estado guardado en memoria. No cierres la aplicación hasta resolver el acceso al almacenamiento.');return false}try{let serialized=JSON.stringify(db);localStorage.setItem(KEY,serialized);lastSavedSnapshot=serialized}catch(e){try{db=previousRaw?{...blank(),...JSON.parse(previousRaw),version:14}:blank();lastSavedSnapshot=previousRaw||JSON.stringify(db);renderAll()}catch(_){db=blank();lastSavedSnapshot=JSON.stringify(db)}alert('No se pudo guardar el cambio en el teléfono (posible falta de espacio). El cambio fue cancelado y se recuperaron los últimos datos guardados. Exporta un respaldo y libera espacio antes de continuar.');return false}renderAll();return true}"""
+          s = s[:save_start] + save_new + s[save_end:]
           p.write_text(s, encoding="utf-8")
           PY
           test -f _site/index.html
