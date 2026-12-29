@@ -88,3 +88,8 @@ body>nav.tabs>button.active{background:linear-gradient(155deg,#fff4dc,#efd59a)!i
 .dl-topbar .brand::before{display:none!important;content:none!important}
 .dl-mobile-more-menu{position:fixed!important;right:10px!important;bottom:calc(76px + env(safe-area-inset-bottom))!important;z-index:9999!important;max-height:65vh!important;overflow-y:auto!important}
 @media(max-width:620px){body>nav.tabs>button.dl-more-trigger{display:flex!important;flex:1 1 20%!important;max-width:20%!important}}
+
+/* Refuerzo visual del menú móvil y ocultación del antiguo monograma. */
+header .brand::before,.dl-topbar .brand::before{content:none!important;display:none!important;width:0!important;height:0!important;flex:0 0 0!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important}
+.dl-mobile-more-menu[role="menu"]{position:fixed!important;z-index:99999!important;max-height:65vh!important;overflow-y:auto!important}
+.dl-mobile-more-menu[role="menu"] button{display:block!important;width:100%!important;min-height:44px!important;padding:10px 12px!important;background:#fff!important;color:#304b61!important;text-align:left!important}
