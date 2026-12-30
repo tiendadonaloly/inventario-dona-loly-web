@@ -19,8 +19,8 @@ html=html[:a]+block+html[b:]
 a=html.find("function save(){"); b=html.find("\nfunction money",a)
 if a<0 or b<0: raise SystemExit("No se encontró save().")
 block=html[a:b].replace("function save(){","function save(forceRecovery=false){if(storageRecoveryRequired&&!forceRecovery){alert('El almacenamiento local está dañado o no se pudo leer. Para evitar sobrescribir información recuperable, importa un respaldo válido o restablece los datos de forma consciente.');return false}",1)
-if "lastSavedSnapshot=serialized;" not in block: raise SystemExit("No se encontró el guardado confirmado.")
-block=block.replace("lastSavedSnapshot=serialized;","lastSavedSnapshot=serialized;storageRecoveryRequired=false;",1)
+if "lastSavedSnapshot=serialized" not in block: raise SystemExit("No se encontró el guardado confirmado.")
+block=block.replace("lastSavedSnapshot=serialized","lastSavedSnapshot=serialized;storageRecoveryRequired=false",1)
 html=html[:a]+block+html[b:]
 
 a=html.find("function importBackup(e){"); b=html.find("\nfunction exportBackup",a)
