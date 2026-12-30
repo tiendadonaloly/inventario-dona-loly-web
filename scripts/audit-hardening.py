@@ -85,9 +85,9 @@ function renderReports(){
   else label=(a||'Inicio')+' — '+(b||'Hoy');
  }
  const inRange=x=>{let t=Number(x)||0;return (from===null||t>=from)&&(to===null||t<=to)};
- let sales=(db.sales||[]).filter(s=>!s.voided&&inRange(s.ts));
- let folios=new Set(sales.map(s=>String(s.folio)));
- let collections=(db.collections||[]).filter(x=>folios.has(String(x.folio))&&inRange(x.ts));
+ let allActiveSales=(db.sales||[]).filter(s=>!s.voided),sales=allActiveSales.filter(s=>inRange(s.ts));
+ let allSalesByFolio=new Map(allActiveSales.map(s=>[String(s.folio),s]));
+ let collections=(db.collections||[]).filter(x=>allSalesByFolio.has(String(x.folio))&&inRange(x.ts));
  let manualTransfers=(db.transfers||[]).filter(t=>!t.voided&&t.source==='manual'&&inRange(t.ts));
  let expenses=(db.expenses||[]).filter(x=>inRange(x.ts)),purchases=(db.purchases||[]).filter(x=>inRange(x.ts));
  let salesTotal=sales.reduce((a,s)=>a+Math.max(0,Number.isFinite(+s.subtotal)?+s.subtotal:((+s.total||0)-(+s.transferFee||0))),0);
@@ -99,7 +99,9 @@ function renderReports(){
  let receivable=sales.filter(s=>s.fiado).reduce((a,s)=>a+Math.max(0,(+s.total||0)-(+s.collected||0)),0);
  let collectionFees=collections.reduce((a,x)=>a+(+x.transferFee||0),0),manualTransferFees=manualTransfers.reduce((a,x)=>a+(+x.transferFee||0),0);
  let gross=sales.reduce((a,s)=>a+(+s.profit||0),0)+collectionFees+manualTransferFees;
- let realizedSalesProfit=sales.reduce((a,s)=>{let base=Math.max(0,+s.profit||0),principal=s.fiado?Math.min(+s.total||0,Math.max(0,+s.collected||0)):Math.min(+s.total||0,Math.max(0,(+s.paid||0)-(+s.transferFee||0)));return a+((+s.total||0)>0?base*(principal/(+s.total||1)):0)},0);
+ let realizedNonFiadoProfit=sales.filter(s=>!s.fiado).reduce((a,s)=>a+(+s.profit||0),0);
+ let realizedFiadoProfit=collections.reduce((a,x)=>{let s=allSalesByFolio.get(String(x.folio));if(!s||!s.fiado)return a;let base=Math.max(0,+s.profit||0),principal=Math.max(0,Number.isFinite(+x.principalAmount)?+x.principalAmount:(+x.amount||0));return a+((+s.total||0)>0?base*Math.min(principal,+s.total)/(+s.total||1):0)},0);
+ let realizedSalesProfit=realizedNonFiadoProfit+realizedFiadoProfit;
  let collectedProfit=realizedSalesProfit+collectionFees+manualTransferFees;
  let expenseTotal=expenses.reduce((a,x)=>a+(+x.amount||0),0),purchaseTotal=purchases.reduce((a,x)=>a+(+x.total||0),0);
  rSalesTotal.textContent=money(salesTotal);rRevenue.textContent=money(revenue);rReceivable.textContent=money(receivable);rCost.textContent=money(cost);rGross.textContent=money(gross);rExpenses.textContent=money(expenseTotal);rCollectedProfit.textContent=money(collectedProfit);rNet.textContent=money(collectedProfit-expenseTotal);
