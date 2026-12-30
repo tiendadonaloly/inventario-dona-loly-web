@@ -256,6 +256,7 @@ jobs:
           # La cabecera V4 mantiene sus propios estilos de logotipo.
           p.write_text(s, encoding="utf-8")
           PY
+          python3 scripts/audit-hardening.py _site/index.html
           test -f _site/index.html
           test -f _site/visual-theme.css
           test -f _site/dashboard-layout.css
