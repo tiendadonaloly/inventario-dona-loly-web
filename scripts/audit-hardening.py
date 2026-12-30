@@ -61,9 +61,12 @@ once('<section id="reports" class="hidden"><h1>Informes</h1>',
 '''<section id="reports" class="hidden"><h1>Informes</h1>
 <div class="panel" id="reportPeriodPanel"><h2>Período del informe</h2>
 <label for="reportPeriod">Consultar</label><select id="reportPeriod" onchange="toggleReportDates();renderReports()">
-<option value="all">Todo el historial</option><option value="today">Hoy</option><option value="week">Últimos 7 días</option><option value="month">Mes actual</option><option value="custom">Período personalizado</option></select>
+<option value="all">Todo el historial</option><option value="today">Hoy</option><option value="week">Esta semana</option><option value="month">Mes actual</option><option value="custom">Período personalizado</option></select>
 <div id="reportDateRange" class="formgrid hidden"><div><label for="reportFrom">Desde</label><input id="reportFrom" type="date" onchange="renderReports()"></div><div><label for="reportTo">Hasta</label><input id="reportTo" type="date" onchange="renderReports()"></div></div>
 <p class="small muted" id="reportPeriodLabel">Se muestran todos los movimientos registrados.</p></div>''',"filtro de período")
+once('<div class="row"><span>Transferencias registradas hoy (total)</span><b id="rTransferDayTotal">0 CUP</b></div>','<div class="row"><span>Transferencias del período (total)</span><b id="rTransferDayTotal">0 CUP</b></div>',"etiqueta de transferencias por período")
+once('<div class="row"><span>Recargo incluido hoy (parte del total)</span><b id="rTransferDayFee">0 CUP</b></div>','<div class="row"><span>Recargos incluidos del período</span><b id="rTransferDayFee">0 CUP</b></div>',"etiqueta de recargos por período")
+once('<div class="row"><span>Recargos Transfermóvil acumulados (separados)</span><b id="rTransferFees">0 CUP</b></div>','<div class="row"><span>Recargos Transfermóvil del período</span><b id="rTransferFees">0 CUP</b></div>',"etiqueta de recargos")
 once('<div class="row"><span>Pagos por Transfermóvil</span><b id="rTransferSales">0 CUP</b></div>',
      '<div class="row"><span>Pagos por Transfermóvil</span><b id="rTransferSales">0 CUP</b></div><div class="row"><span>Pagos por Otro / medio externo</span><b id="rOtherSales">0 CUP</b></div><div class="row"><span>Compras de mercancía del período</span><b id="rPurchases">0 CUP</b></div>',
      "desglose de pagos")
@@ -76,7 +79,7 @@ function renderReports(){
  const dayStart=d=>{let x=new Date(d);x.setHours(0,0,0,0);return x.getTime()};
  const dayEnd=d=>{let x=new Date(d);x.setHours(23,59,59,999);return x.getTime()};
  if(period==='today'){from=dayStart(now);to=dayEnd(now);label='Hoy'}
- else if(period==='week'){let d=new Date(now);d.setDate(d.getDate()-6);from=dayStart(d);to=dayEnd(now);label='Últimos 7 días'}
+ else if(period==='week'){let d=new Date(now);d.setDate(d.getDate()-((d.getDay()+6)%7));from=dayStart(d);to=dayEnd(now);label='Esta semana'}
  else if(period==='month'){from=dayStart(new Date(now.getFullYear(),now.getMonth(),1));to=dayEnd(now);label='Mes actual'}
  else if(period==='custom'){
   let a=document.getElementById('reportFrom')?.value,b=document.getElementById('reportTo')?.value;
